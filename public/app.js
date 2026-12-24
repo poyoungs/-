@@ -121,6 +121,13 @@ function getFilteredStreams() {
   }).sort((a, b) => a.viewers - b.viewers);
 }
 
+function buildThumbnailHtml(s) {
+  const isChzzk = s.platform === 'chzzk';
+  const fallback = `<div style="display:${s.thumbnailUrl ? 'none' : 'flex'}" class="w-full h-full bg-gradient-to-br from-slate-800 to-slate-950 flex-col items-center justify-center p-4 text-center"><span class="text-2xl mb-1">${isChzzk ? '⚡' : '🌊'}</span><span class="text-xs font-bold text-slate-300">${s.category}</span></div>`;
+  if (!s.thumbnailUrl) return fallback;
+  return `<img src="${s.thumbnailUrl}" alt="${s.title}" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" class="w-full h-full object-cover" loading="lazy" />${fallback}`;
+}
+
 function renderStreams() {
   const list = getFilteredStreams();
   const grid = document.getElementById('streamGrid');
@@ -139,17 +146,14 @@ function renderStreams() {
     const badge = isChzzk
       ? '<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-[#00ffa3] text-slate-950">CHZZK</span>'
       : '<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-blue-500 text-white">SOOP</span>';
-    const thumb = s.thumbnailUrl
-      ? `<img src="${s.thumbnailUrl}" alt="${s.title}" class="w-full h-full object-cover" loading="lazy" />`
-      : `<div class="w-full h-full bg-gradient-to-br from-slate-800 to-slate-950 flex flex-col items-center justify-center p-4"><span class="text-2xl mb-1">${isChzzk ? '⚡' : '🌊'}</span><span class="text-xs font-bold text-slate-300">${s.category}</span></div>`;
     const tags = (s.tags || []).slice(0, 3).map((t) =>
       `<button onclick="searchByTag('${t}')" class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">#${t}</button>`
     ).join('');
 
     return `
       <article class="bg-[#141923] border border-slate-800 rounded-2xl overflow-hidden flex flex-col shadow-lg">
-        <a href="${s.liveUrl}" target="_blank" rel="noopener noreferrer" class="relative aspect-video bg-slate-900 block">
-          ${thumb}
+        <a href="${s.liveUrl}" target="_blank" rel="noopener noreferrer" class="relative aspect-video bg-slate-900 overflow-hidden block">
+          ${buildThumbnailHtml(s)}
           <div class="absolute top-2.5 left-2.5 flex gap-1.5"><span class="px-2 py-0.5 rounded text-[10px] font-black bg-rose-600 text-white">LIVE</span>${badge}</div>
           <div class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-black/80 text-xs font-extrabold text-[#00ffa3]">👁️ ${s.viewers}명</div>
           <div class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-black/70 text-[10px] text-slate-300">${formatUptime(s.startedAt)}</div>
@@ -190,13 +194,18 @@ function pickRandomStream() {
   const pick = pool[Math.floor(Math.random() * pool.length)];
   document.getElementById('randomWatchLink').href = pick.liveUrl;
   document.getElementById('randomCardBody').innerHTML = `
-    <div class="bg-[#0e121a] p-4 rounded-xl border border-slate-800 space-y-2">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-bold px-2 py-0.5 rounded ${pick.platform === 'chzzk' ? 'bg-[#00ffa3] text-slate-950' : 'bg-blue-500 text-white'}">${pick.platform.toUpperCase()}</span>
-        <span class="text-xs font-extrabold text-[#00ffa3]">현재 ${pick.viewers}명 시청 중</span>
+    <div class="bg-[#0e121a] rounded-xl border border-slate-800 overflow-hidden">
+      <div class="relative aspect-video bg-slate-900">
+        ${buildThumbnailHtml(pick)}
       </div>
-      <h3 class="font-bold text-base text-white">${pick.title}</h3>
-      <p class="text-xs text-slate-400">${pick.streamerName} · ${pick.category} · ${formatUptime(pick.startedAt)}</p>
+      <div class="p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold px-2 py-0.5 rounded ${pick.platform === 'chzzk' ? 'bg-[#00ffa3] text-slate-950' : 'bg-blue-500 text-white'}">${pick.platform.toUpperCase()}</span>
+          <span class="text-xs font-extrabold text-[#00ffa3]">현재 ${pick.viewers}명 시청 중</span>
+        </div>
+        <h3 class="font-bold text-base text-white">${pick.title}</h3>
+        <p class="text-xs text-slate-400">${pick.streamerName} · ${pick.category} · ${formatUptime(pick.startedAt)}</p>
+      </div>
     </div>`;
 }
 
