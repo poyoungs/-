@@ -59,9 +59,9 @@
         <span class="text-xs font-bold text-slate-300">시청자 구간 프리셋</span>
         <div class="flex flex-wrap gap-1.5">
           <button onclick="applyPreset(0, 50, false)" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 border border-slate-700">전체 하꼬 (0~50명)</button>
-          <button onclick="applyPreset(1, 10, true)" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-500/15 text-[#00ffa3] border border-emerald-500/30">💬 초밀착 소통 (1~10명)</button>
-          <button onclick="applyPreset(11, 30, true)" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 border border-slate-700">🚀 성장기 루키 (11~30명)</button>
-          <button onclick="applyPreset(0, 0, false)" class="text-xs px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-300 border border-blue-500/30">🌱 첫 시청자 되기 (0명만)</button>
+          <button onclick="applyPreset(1, 10, true)" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-500/15 text-[#00ffa3] border border-emerald-500/30">초밀착 소통 (1~10명)</button>
+          <button onclick="applyPreset(11, 30, true)" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 border border-slate-700">성장기 루키 (11~30명)</button>
+          <button onclick="applyPreset(0, 0, false)" class="text-xs px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-300 border border-blue-500/30">첫 시청자 되기 (0명만)</button>
         </div>
       </div>
 
@@ -79,18 +79,18 @@
         <div class="flex flex-wrap items-center gap-2 bg-[#0e121a] p-3 rounded-xl border border-slate-800">
           <label class="flex items-center gap-2 text-xs text-slate-300 bg-slate-800/70 px-3 py-2 rounded-lg"><input id="excludeZero" type="checkbox" onchange="renderStreams()" /><span>0명 방 제외</span></label>
           <label class="flex items-center gap-2 text-xs text-slate-300 bg-slate-800/70 px-3 py-2 rounded-lg"><input id="onlyNewLive" type="checkbox" onchange="renderStreams()" /><span>방금 켠 방송 (1시간 이내)</span></label>
-          <label class="flex items-center gap-2 text-xs text-slate-300 bg-slate-800/70 px-3 py-2 rounded-lg"><input id="onlyBookmarked" type="checkbox" onchange="renderStreams()" /><span>❤️ 찜한 방송만</span></label>
+          <label class="flex items-center gap-2 text-xs text-slate-300 bg-slate-800/70 px-3 py-2 rounded-lg"><input id="onlyBookmarked" type="checkbox" onchange="renderStreams()" /><span>찜한 방송만</span></label>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
         <button data-cat="all" onclick="setCategory('all')" class="cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-white text-slate-950">전체 카테고리</button>
-        <button data-cat="저스트채팅/소통" onclick="setCategory('저스트채팅/소통')" class="cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300">💬 소통/라디오</button>
-        <button data-cat="종합게임" onclick="setCategory('종합게임')" class="cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300">🎮 종합게임</button>
-        <button data-cat="버튜버" onclick="setCategory('버튜버')" class="cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300">✨ 버튜버</button>
-        <button data-cat="노래/음악" onclick="setCategory('노래/음악')" class="cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300">🎵 노래/음악</button>
-        <button data-cat="그림/작업" onclick="setCategory('그림/작업')" class="cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300">🎨 그림/작업</button>
-        <button data-cat="코딩/개발" onclick="setCategory('코딩/개발')" class="cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300">💻 코딩/개발</button>
+        <button data-cat="talk" onclick="setCategory('talk')" class="cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300">소통/라디오</button>
+        <button data-cat="game" onclick="setCategory('game')" class="cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300">종합게임</button>
+        <button data-cat="vtuber" onclick="setCategory('vtuber')" class="cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300">버튜버</button>
+        <button data-cat="music" onclick="setCategory('music')" class="cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300">노래/음악</button>
+        <button data-cat="art" onclick="setCategory('art')" class="cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300">그림/작업</button>
+        <button data-cat="dev" onclick="setCategory('dev')" class="cat-btn shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300">코딩/개발</button>
       </div>
     </section>
 
