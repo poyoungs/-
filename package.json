@@ -1,0 +1,17 @@
+{
+  "name": "hakko-finder",
+  "version": "1.0.0",
+  "description": "치지직·SOOP 소규모(하꼬) 라이브 스트리머 탐색기",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}
