@@ -21,11 +21,31 @@ function isWithinOneHour(iso) {
   return (Date.now() - new Date(iso).getTime()) <= 3600000;
 }
 
+function updatePlatformTabs(data) {
+  const chzzkBtn = document.querySelector('.platform-btn[data-platform="chzzk"]');
+  const soopBtn = document.querySelector('.platform-btn[data-platform="soop"]');
+  if (!chzzkBtn || !soopBtn) return;
+
+  if (data.mode === 'live' && data.sources) {
+    chzzkBtn.style.display = data.sources.chzzk ? 'flex' : 'none';
+    soopBtn.style.display = data.sources.soop ? 'flex' : 'none';
+
+    if ((currentPlatform === 'soop' && !data.sources.soop) || (currentPlatform === 'chzzk' && !data.sources.chzzk)) {
+      setPlatform('all');
+    }
+  } else {
+    chzzkBtn.style.display = 'flex';
+    soopBtn.style.display = 'flex';
+  }
+}
+
 async function fetchStreams() {
   try {
     const res = await fetch('/api/streams');
     const data = await res.json();
     allStreams = data.streams || [];
+
+    updatePlatformTabs(data);
 
     const badge = document.getElementById('modeBadge');
     if (data.mode === 'live') {
