@@ -17,22 +17,22 @@
 <body class="min-h-screen flex flex-col">
 
   <header class="sticky top-0 z-30 bg-[#0b0e14]/90 backdrop-blur-md border-b border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#00ffa3] to-blue-500 flex items-center justify-center text-slate-950 font-black text-lg">📦</div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-extrabold text-lg text-white">하꼬파인더</h1>
-            <span id="modeBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">연결 중...</span>
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-1.5">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br from-[#00ffa3] to-blue-500 flex items-center justify-center text-slate-950 font-black text-base sm:text-lg">📦</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-extrabold text-[15px] sm:text-lg text-white whitespace-nowrap shrink-0">하꼬파인더</h1>
+            <span id="modeBadge" class="text-[10px] sm:text-[11px] font-semibold px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap shrink-0">연결 중...</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">지금 라이브 중인 소규모 소통 방송을 가장 먼저 만나보세요</p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <button onclick="openRandomModal()" class="px-3 py-2 rounded-xl bg-gradient-to-r from-[#00ffa3] to-emerald-400 text-slate-950 font-bold text-xs sm:text-sm hover:brightness-110 transition flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openRandomModal()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-[#00ffa3] to-emerald-400 text-slate-950 font-bold text-xs sm:text-sm hover:brightness-110 transition flex items-center gap-1 whitespace-nowrap shrink-0">
           <span>🎲</span><span>랜덤 추천</span>
         </button>
-        <button onclick="fetchStreams()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">🔄</button>
+        <button onclick="fetchStreams()" class="p-1.5 sm:p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition text-xs sm:text-sm shrink-0">🔄</button>
       </div>
     </div>
   </header>
@@ -40,11 +40,11 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-5">
     <section class="flex flex-col md:flex-row gap-3 justify-between">
       <div class="flex items-center gap-1.5 bg-[#141923] p-1 rounded-xl border border-slate-800 w-fit">
-        <button data-platform="all" onclick="setPlatform('all')" class="platform-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-700 text-white">전체</button>
-        <button data-platform="chzzk" onclick="setPlatform('chzzk')" class="platform-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-400 flex items-center gap-1.5">
+        <button data-platform="all" onclick="setPlatform('all')" class="platform-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-700 text-white whitespace-nowrap">전체</button>
+        <button data-platform="chzzk" onclick="setPlatform('chzzk')" class="platform-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-400 flex items-center gap-1.5 whitespace-nowrap">
           <span class="w-2 h-2 rounded-full bg-[#00ffa3]"></span> 치지직
         </button>
-        <button data-platform="soop" onclick="setPlatform('soop')" class="platform-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-400 flex items-center gap-1.5">
+        <button data-platform="soop" onclick="setPlatform('soop')" class="platform-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-400 flex items-center gap-1.5 whitespace-nowrap">
           <span class="w-2 h-2 rounded-full bg-blue-500"></span> SOOP
         </button>
       </div>
