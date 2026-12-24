@@ -3,6 +3,15 @@ let currentPlatform = 'all';
 let currentCategory = 'all';
 let bookmarks = JSON.parse(localStorage.getItem('hakko_bookmarks') || '[]');
 
+const CATEGORY_KEYWORDS = {
+  talk: ['talk', '소통', '라디오', '토크', '저스트', '캠방', '수다', '먹방', '야방', '잡담'],
+  game: ['게임', 'game', '롤', '발로란트', '배그', '마크', '마인크래프트', '메이플', '스팀', '인디', '공포', '로아', '오버워치', '철권', 'tft'],
+  vtuber: ['버튜버', '버추얼', 'virtual', 'vtuber', '브이튜버', '아바타'],
+  music: ['노래', '음악', 'music', '보컬', '기타', '피아노', '작곡', '신청곡', '커버', '싱잉'],
+  art: ['그림', '작업', '일러스트', '드로잉', '아트', 'art', '스케치', '클튜', '모델링', '디자인'],
+  dev: ['코딩', '개발', '프로그래밍', 'dev', '웹개발', '파이썬', '자바', '공부']
+};
+
 function formatUptime(iso) {
   const min = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
   return min < 60 ? `방송 ${min}분째` : `방송 ${Math.floor(min / 60)}시간 ${min % 60}분째`;
@@ -21,10 +30,10 @@ async function fetchStreams() {
     const badge = document.getElementById('modeBadge');
     if (data.mode === 'live') {
       badge.textContent = '🟢 실시간 API 연동됨';
-      badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-[#00ffa3] border border-emerald-500/30';
+      badge.className = 'text-[10px] sm:text-[11px] font-semibold px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-500/15 text-[#00ffa3] border border-emerald-500/30 whitespace-nowrap shrink-0';
     } else {
       badge.textContent = '🟡 데모 모드 (API 키 대기)';
-      badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      badge.className = 'text-[10px] sm:text-[11px] font-semibold px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap shrink-0';
     }
 
     const now = new Date();
@@ -41,8 +50,8 @@ function setPlatform(platform) {
   document.querySelectorAll('.platform-btn').forEach((btn) => {
     const active = btn.dataset.platform === platform;
     btn.className = active
-      ? 'platform-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-700 text-white flex items-center gap-1.5'
-      : 'platform-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-400 flex items-center gap-1.5';
+      ? 'platform-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-700 text-white flex items-center gap-1.5 whitespace-nowrap'
+      : 'platform-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-400 flex items-center gap-1.5 whitespace-nowrap';
   });
   renderStreams();
 }
@@ -97,8 +106,15 @@ function toggleBookmark(id) {
 }
 
 function searchByTag(tag) {
-  document.getElementById('searchInput').value = tag;
+  document.getElementById('searchInput').value = tag.replace(/^#/, '');
   renderStreams();
+}
+
+function matchesCategory(stream, catKey) {
+  if (catKey === 'all') return true;
+  const keywords = CATEGORY_KEYWORDS[catKey] || [catKey];
+  const combined = `${stream.category} ${stream.title} ${(stream.tags || []).join(' ')}`.toLowerCase();
+  return keywords.some((kw) => combined.includes(kw));
 }
 
 function getFilteredStreams() {
@@ -111,7 +127,7 @@ function getFilteredStreams() {
 
   return allStreams.filter((s) => {
     if (currentPlatform !== 'all' && s.platform !== currentPlatform) return false;
-    if (currentCategory !== 'all' && !s.category.includes(currentCategory)) return false;
+    if (!matchesCategory(s, currentCategory)) return false;
     if (excludeZero && s.viewers === 0) return false;
     if (s.viewers < minV || s.viewers > maxV) return false;
     if (onlyNew && !isWithinOneHour(s.startedAt)) return false;
@@ -146,9 +162,11 @@ function renderStreams() {
     const badge = isChzzk
       ? '<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-[#00ffa3] text-slate-950">CHZZK</span>'
       : '<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-blue-500 text-white">SOOP</span>';
-    const tags = (s.tags || []).slice(0, 3).map((t) =>
-      `<button onclick="searchByTag('${t}')" class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">#${t}</button>`
-    ).join('');
+    const tags = (s.tags || []).slice(0, 3).map((rawTag) => {
+      const cleanTag = String(rawTag).replace(/^#/, '');
+      const safeTag = cleanTag.replace(/'/g, "\\'");
+      return `<button onclick="searchByTag('${safeTag}')" class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">#${cleanTag}</button>`;
+    }).join('');
 
     return `
       <article class="bg-[#141923] border border-slate-800 rounded-2xl overflow-hidden flex flex-col shadow-lg">
