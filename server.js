@@ -10,18 +10,13 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// 캐시 저장소
 let cache = {
   streams: [],
   updatedAt: null,
-  mode: 'demo', // 'live' | 'demo'
-  sources: {
-    chzzk: false,
-    soop: false
-  }
+  mode: 'demo',
+  sources: { chzzk: false, soop: false }
 };
 
-// 데모 데이터 (API 키 등록 전 즉시 동작 확인용)
 const DEMO_STREAMS = [
   {
     id: 'demo-chzzk-1',
@@ -74,72 +69,16 @@ const DEMO_STREAMS = [
     thumbnailUrl: '',
     liveUrl: 'https://www.sooplive.co.kr',
     avatarColor: '#f59e0b'
-  },
-  {
-    id: 'demo-chzzk-3',
-    platform: 'chzzk',
-    streamerName: '망손드로잉',
-    title: '자캐 러프 그리기 작업방 (BGM 잔잔함 / 잡담 O)',
-    category: '그림/작업',
-    tags: ['그림방송', '작업방', '일러스트', '소통'],
-    viewers: 4,
-    startedAt: new Date(Date.now() - 35 * 60 * 1000).toISOString(),
-    thumbnailUrl: '',
-    liveUrl: 'https://chzzk.naver.com',
-    avatarColor: '#ec4899'
-  },
-  {
-    id: 'demo-chzzk-4',
-    platform: 'chzzk',
-    streamerName: '고전게임장인',
-    title: '스팀 찜목록 털기 1일차 - 공포게임 비명 주의',
-    category: '종합게임',
-    tags: ['종합게임', '공포게임', '스팀', '리액션'],
-    viewers: 23,
-    startedAt: new Date(Date.now() - 130 * 60 * 1000).toISOString(),
-    thumbnailUrl: '',
-    liveUrl: 'https://chzzk.naver.com',
-    avatarColor: '#10b981'
-  },
-  {
-    id: 'demo-soop-3',
-    platform: 'soop',
-    streamerName: '새벽라면먹방',
-    title: '야식 참으려다 결국 끓였습니다... 같이 수다 떨어요',
-    category: '저스트채팅/소통',
-    tags: ['먹방', '야식', '소통방송', '편안함'],
-    viewers: 1,
-    startedAt: new Date(Date.now() - 9 * 60 * 1000).toISOString(),
-    thumbnailUrl: '',
-    liveUrl: 'https://www.sooplive.co.kr',
-    avatarColor: '#06b6d4'
-  },
-  {
-    id: 'demo-chzzk-5',
-    platform: 'chzzk',
-    streamerName: '포근한모카',
-    title: '오늘 하루 어땠나요? 잠들기 전 30분 ASMR 라디오',
-    category: '저스트채팅/소통',
-    tags: ['라디오', '수면방송', '힐링', '신입'],
-    viewers: 11,
-    startedAt: new Date(Date.now() - 52 * 60 * 1000).toISOString(),
-    thumbnailUrl: '',
-    liveUrl: 'https://chzzk.naver.com',
-    avatarColor: '#8b5cf6'
   }
 ];
 
 function getDemoStreams() {
-  return DEMO_STREAMS.map((s) => {
-    const delta = Math.floor(Math.random() * 3) - 1; // -1, 0, +1 변동
-    return {
-      ...s,
-      viewers: Math.max(0, s.viewers + delta)
-    };
-  }).sort((a, b) => a.viewers - b.viewers);
+  return DEMO_STREAMS.map((s) => ({
+    ...s,
+    viewers: Math.max(0, s.viewers + (Math.floor(Math.random() * 3) - 1))
+  })).sort((a, b) => a.viewers - b.viewers);
 }
 
-// 치지직 Open API 수집 (시청자 100명 이하 필터링)
 async function fetchChzzkLowViewerStreams() {
   const clientId = process.env.CHZZK_CLIENT_ID;
   const clientSecret = process.env.CHZZK_CLIENT_SECRET;
@@ -147,7 +86,7 @@ async function fetchChzzkLowViewerStreams() {
 
   const collected = [];
   let nextCursor = null;
-  const MAX_PAGES = 30; // 최대 600개 라이브 탐색하여 하위 시청자 방송 확보
+  const MAX_PAGES = 30;
 
   try {
     for (let page = 0; page < MAX_PAGES; page++) {
@@ -163,10 +102,7 @@ async function fetchChzzkLowViewerStreams() {
         }
       });
 
-      if (!res.ok) {
-        console.error('[CHZZK API Error]', res.status);
-        break;
-      }
+      if (!res.ok) break;
 
       const json = await res.json();
       const content = json.content || {};
@@ -176,7 +112,12 @@ async function fetchChzzkLowViewerStreams() {
         const viewers = Number(item.concurrentUserCount ?? 0);
         if (viewers <= 100) {
           const channelId = item.channel?.channelId || item.channelId || '';
-          const rawThumb = item.liveImageUrl || item.defaultThumbnailImageUrl || '';
+          const rawThumb =
+            item.liveThumbnailImageUrl ||
+            item.liveImageUrl ||
+            item.defaultThumbnailImageUrl ||
+            item.channel?.channelImageUrl ||
+            '';
           const thumb = rawThumb ? rawThumb.replace('{type}', '480') : '';
 
           collected.push({
@@ -201,12 +142,11 @@ async function fetchChzzkLowViewerStreams() {
 
     return collected;
   } catch (err) {
-    console.error('[CHZZK Fetch Exception]', err.message);
+    console.error('[CHZZK Fetch Error]', err.message);
     return null;
   }
 }
 
-// SOOP Open API 수집 (시청자 100명 이하 필터링)
 async function fetchSoopLowViewerStreams() {
   const clientId = process.env.SOOP_CLIENT_ID;
   if (!clientId) return null;
@@ -222,10 +162,7 @@ async function fetchSoopLowViewerStreams() {
       url.searchParams.set('page_no', String(pageNo));
 
       const res = await fetch(url.toString());
-      if (!res.ok) {
-        console.error('[SOOP API Error]', res.status);
-        break;
-      }
+      if (!res.ok) break;
 
       const json = await res.json();
       const list = json.broad || json.data || [];
@@ -236,6 +173,9 @@ async function fetchSoopLowViewerStreams() {
         if (viewers <= 100) {
           const userId = item.user_id || '';
           const broadNo = item.broad_no || '';
+          const rawThumb = item.broad_thumb || item.profile_img || '';
+          const thumb = rawThumb.startsWith('//') ? `https:${rawThumb}` : rawThumb;
+
           collected.push({
             id: `soop-${broadNo || userId}`,
             platform: 'soop',
@@ -245,7 +185,7 @@ async function fetchSoopLowViewerStreams() {
             tags: item.hash_tags ? String(item.hash_tags).split(',').filter(Boolean) : [],
             viewers,
             startedAt: item.broad_start ? new Date(item.broad_start).toISOString() : new Date().toISOString(),
-            thumbnailUrl: item.broad_thumb || '',
+            thumbnailUrl: thumb,
             liveUrl: userId && broadNo
               ? `https://play.sooplive.co.kr/${userId}/${broadNo}`
               : 'https://www.sooplive.co.kr',
@@ -257,12 +197,11 @@ async function fetchSoopLowViewerStreams() {
 
     return collected;
   } catch (err) {
-    console.error('[SOOP Fetch Exception]', err.message);
+    console.error('[SOOP Fetch Error]', err.message);
     return null;
   }
 }
 
-// 전체 데이터 갱신
 async function refreshStreams() {
   const [chzzkData, soopData] = await Promise.all([
     fetchChzzkLowViewerStreams(),
@@ -293,11 +232,9 @@ async function refreshStreams() {
   }
 }
 
-// 초기 실행 및 60초마다 백그라운드 갱신
 refreshStreams();
 setInterval(refreshStreams, 60 * 1000);
 
-// API 엔드포인트
 app.get('/api/streams', (req, res) => {
   res.json({
     ok: true,
@@ -309,11 +246,10 @@ app.get('/api/streams', (req, res) => {
   });
 });
 
-// 모든 경로는 프론트엔드 index.html 반환
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 app.listen(PORT, () => {
-  console.log(`Hakko Finder server running on port ${PORT} (mode: ${cache.mode})`);
+  console.log(`Hakko Finder running on port ${PORT}`);
 });
